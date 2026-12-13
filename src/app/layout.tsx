@@ -6,6 +6,7 @@ import Cursor from "@/components/Cursor";
 const cormorant = Cormorant_Garamond({
     subsets: ["latin"],
     weight: ["300", "400", "500", "600", "700"],
+    style: ["normal", "italic"],
     variable: "--font-cormorant",
     display: "swap",
 });
@@ -31,9 +32,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="fr">
+        <html lang="fr" className={`${cormorant.variable} ${geistSans.variable} ${geistMono.variable}`}>
         <body
-            className={`${cormorant.variable} ${geistSans.variable} ${geistMono.variable} antialiased bg-[#F9F9F7] text-neutral-900`}
+            className="antialiased bg-[#F9F9F7] text-neutral-900"
         >
         <Cursor />
         {children}

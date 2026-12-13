@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, useScroll, useMotionValueEvent, AnimatePresence, MotionConfig } from "framer-motion";
 
 export default function Navbar() {
     const { scrollY } = useScroll();
@@ -17,6 +17,23 @@ export default function Navbar() {
         }
     });
 
+    useEffect(() => {
+        if (!menuOpen) return;
+
+        const closeOnEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setMenuOpen(false);
+        };
+
+        // max-md : le menu est masqué sur desktop, le scroll ne doit pas y rester bloqué
+        document.body.classList.add("max-md:overflow-hidden");
+        window.addEventListener("keydown", closeOnEscape);
+
+        return () => {
+            document.body.classList.remove("max-md:overflow-hidden");
+            window.removeEventListener("keydown", closeOnEscape);
+        };
+    }, [menuOpen]);
+
     const links = [
         { name: "Projets", href: "#projects" },
         { name: "Expertise", href: "#stack" },
@@ -29,7 +46,7 @@ export default function Navbar() {
     };
 
     return (
-        <>
+        <MotionConfig reducedMotion="user">
             <motion.nav
                 variants={{
                     visible: { y: 0 },
@@ -54,7 +71,9 @@ export default function Navbar() {
 
                 <button
                     onClick={() => setMenuOpen(!menuOpen)}
-                    className="block text-sm font-bold uppercase tracking-widest md:hidden cursor-pointer relative z-[70]"
+                    aria-expanded={menuOpen}
+                    aria-controls="mobile-menu"
+                    className="-m-3 block min-h-11 p-3 text-sm font-bold uppercase tracking-widest md:hidden cursor-pointer relative z-[70]"
                 >
                     {menuOpen ? "Fermer" : "Menu"}
                 </button>
@@ -65,6 +84,7 @@ export default function Navbar() {
             <AnimatePresence>
                 {menuOpen && (
                     <motion.div
+                        id="mobile-menu"
                         initial={{ y: "-100%" }}
                         animate={{ y: 0 }}
                         exit={{ y: "-100%" }}
@@ -87,12 +107,12 @@ export default function Navbar() {
                             ))}
                         </div>
 
-                        <div className="absolute bottom-12 text-xs uppercase tracking-widest text-neutral-400">
+                        <div className="absolute bottom-12 text-xs uppercase tracking-widest text-neutral-600">
                             Nogntem Portfolio © 2026
                         </div>
                     </motion.div>
                 )}
             </AnimatePresence>
-        </>
+        </MotionConfig>
     );
 }

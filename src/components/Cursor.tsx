@@ -28,7 +28,7 @@ export default function Cursor() {
 
     return (
         <motion.div
-            className="pointer-events-none fixed left-0 top-0 z-[9999] hidden h-8 w-8 rounded-full bg-white mix-blend-difference md:block"
+            className="pointer-events-none fixed left-0 top-0 z-[9999] hidden h-8 w-8 rounded-full bg-white mix-blend-difference md:motion-safe:block"
             style={{
                 x: cursorXSpring,
                 y: cursorYSpring,

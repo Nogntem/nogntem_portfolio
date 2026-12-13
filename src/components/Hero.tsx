@@ -8,7 +8,7 @@ export default function Hero() {
     const handleScroll = () => {
         window.scrollTo({
             top: window.innerHeight,
-            behavior: "smooth",
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         });
     };
 
@@ -41,7 +41,7 @@ export default function Hero() {
 
                     </div>
                     
-                    <div className="mt-8 flex gap-6 text-sm uppercase tracking-widest text-neutral-400">
+                    <div className="mt-8 flex gap-6 text-sm uppercase tracking-widest text-neutral-600">
                         <a href="https://github.com/Nogntem" className="hover:text-neutral-900 transition-colors">GitHub</a>
                         <a href="https://www.linkedin.com/in/teddy-ausousseau/" className="hover:text-neutral-900 transition-colors">LinkedIn</a>
                         <a href="mailto:teddyausousseau@gmail.com" className="hover:text-neutral-900 transition-colors">Contact</a>
@@ -59,14 +59,14 @@ export default function Hero() {
                     alt="Portrait de Nogntem"
                     width={400}
                     height={500}
-                    className="rounded-[120px] object-cover shadow-2xl transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="aspect-[4/5] rounded-[120px] object-cover object-[50%_25%] shadow-2xl transition-transform duration-700 ease-out group-hover:scale-105"
                     priority
                 />
             </div>
 
             <button
                 onClick={handleScroll}
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer p-2 text-neutral-400 hover:text-neutral-900 transition-colors"
+                className="absolute bottom-10 left-1/2 -translate-x-1/2 motion-safe:animate-bounce cursor-pointer p-2 text-neutral-600 hover:text-neutral-900 transition-colors"
                 aria-label="Scroll down"
             >
                 <svg

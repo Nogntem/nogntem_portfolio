@@ -32,17 +32,13 @@ function generateRandomCharacter(charset: string): string {
   return charset.charAt(index);
 }
 
-function generateGibberishPreservingSpaces(
-  original: string,
-  charset: string,
-): string {
-  if (!original) return "";
-  let result = "";
-  for (let i = 0; i < original.length; i += 1) {
-    const ch = original[i];
-    result += ch === " " ? " " : generateRandomCharacter(charset);
-  }
-  return result;
+function scramble(text: string, revealCount: number, charset: string): string {
+  return text
+    .split("")
+    .map((ch, i) =>
+      i < revealCount || ch === " " ? ch : generateRandomCharacter(charset),
+    )
+    .join("");
 }
 
 export const EncryptedText: React.FC<EncryptedTextProps> = ({
@@ -57,74 +53,48 @@ export const EncryptedText: React.FC<EncryptedTextProps> = ({
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true });
 
-  const [revealCount, setRevealCount] = useState<number>(0);
-  const animationFrameRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number>(0);
-  const lastFlipTimeRef = useRef<number>(0);
-  const scrambleCharsRef = useRef<string[]>(
-    text ? generateGibberishPreservingSpaces(text, charset).split("") : [],
-  );
+  // null = real text: what the server renders, and the final state
+  const [frame, setFrame] = useState<{
+    revealCount: number;
+    display: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!isInView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Reset state for a fresh animation whenever dependencies change
-    const initial = text
-      ? generateGibberishPreservingSpaces(text, charset)
-      : "";
-    scrambleCharsRef.current = initial.split("");
-    startTimeRef.current = performance.now();
-    lastFlipTimeRef.current = startTimeRef.current;
-    setRevealCount(0);
-
-    let isCancelled = false;
+    const startTime = performance.now();
+    let lastFlipTime = -Infinity;
+    let frameId = 0;
 
     const update = (now: number) => {
-      if (isCancelled) return;
-
-      const elapsedMs = now - startTimeRef.current;
-      const totalLength = text.length;
-      const currentRevealCount = Math.min(
-        totalLength,
-        Math.floor(elapsedMs / Math.max(1, revealDelayMs)),
+      const revealCount = Math.max(
+        0,
+        Math.floor((now - startTime) / Math.max(1, revealDelayMs)),
       );
 
-      setRevealCount(currentRevealCount);
-
-      if (currentRevealCount >= totalLength) {
+      if (revealCount >= text.length) {
+        setFrame(null);
         return;
       }
 
-      // Re-randomize unrevealed scramble characters on an interval
-      const timeSinceLastFlip = now - lastFlipTimeRef.current;
-      if (timeSinceLastFlip >= Math.max(0, flipDelayMs)) {
-        for (let index = 0; index < totalLength; index += 1) {
-          if (index >= currentRevealCount) {
-            if (text[index] !== " ") {
-              scrambleCharsRef.current[index] =
-                generateRandomCharacter(charset);
-            } else {
-              scrambleCharsRef.current[index] = " ";
-            }
-          }
-        }
-        lastFlipTimeRef.current = now;
+      if (now - lastFlipTime >= flipDelayMs) {
+        setFrame({ revealCount, display: scramble(text, revealCount, charset) });
+        lastFlipTime = now;
       }
 
-      animationFrameRef.current = requestAnimationFrame(update);
+      frameId = requestAnimationFrame(update);
     };
 
-    animationFrameRef.current = requestAnimationFrame(update);
+    frameId = requestAnimationFrame(update);
 
-    return () => {
-      isCancelled = true;
-      if (animationFrameRef.current !== null) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
+    return () => cancelAnimationFrame(frameId);
   }, [isInView, text, revealDelayMs, charset, flipDelayMs]);
 
   if (!text) return null;
+
+  const revealCount = frame?.revealCount ?? text.length;
+  const display = frame?.display ?? text;
 
   return (
     <motion.span
@@ -133,24 +103,8 @@ export const EncryptedText: React.FC<EncryptedTextProps> = ({
       aria-label={text}
       role="text"
     >
-      {text.split("").map((char, index) => {
-        const isRevealed = index < revealCount;
-        const displayChar = isRevealed
-          ? char
-          : char === " "
-            ? " "
-            : (scrambleCharsRef.current[index] ??
-              generateRandomCharacter(charset));
-
-        return (
-          <span
-            key={index}
-            className={cn(isRevealed ? revealedClassName : encryptedClassName)}
-          >
-            {displayChar}
-          </span>
-        );
-      })}
+      <span className={revealedClassName}>{display.slice(0, revealCount)}</span>
+      <span className={encryptedClassName}>{display.slice(revealCount)}</span>
     </motion.span>
   );
 };

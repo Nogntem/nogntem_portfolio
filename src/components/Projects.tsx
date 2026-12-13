@@ -35,7 +35,7 @@ export default function Projects() {
                 <h2 className="font-serif text-6xl md:text-9xl font-light text-neutral-900 leading-[0.9]">
                     Projets
                 </h2>
-                <span className="hidden font-mono text-sm uppercase tracking-widest text-neutral-400 md:block">
+                <span className="hidden font-mono text-sm uppercase tracking-widest text-neutral-600 md:block">
                     (Works {projects.length})
                 </span>
             </div>
@@ -60,7 +60,7 @@ export default function Projects() {
                                 <h3 className="font-sans text-3xl font-medium uppercase tracking-wide text-neutral-900">
                                     {project.title}
                                 </h3>
-                                <span className="font-mono text-xs text-neutral-400">
+                                <span className="font-mono text-xs text-neutral-600">
                                     N°{project.id}
                                 </span>
                             </div>
@@ -72,7 +72,7 @@ export default function Projects() {
 
                                 <div className="flex flex-wrap gap-3">
                                     {project.tags.map((tag) => (
-                                        <span key={tag} className="rounded-full border border-neutral-200 px-3 py-1 font-mono text-xs uppercase text-neutral-500 transition-colors group-hover:border-neutral-900 group-hover:text-neutral-900">
+                                        <span key={tag} className="rounded-full border border-neutral-200 px-3 py-1 font-mono text-xs uppercase text-neutral-600 transition-colors group-hover:border-neutral-900 group-hover:text-neutral-900">
                                             {tag}
                                         </span>
                                     ))}
